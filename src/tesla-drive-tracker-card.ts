@@ -62,6 +62,8 @@ const ZOOM_GUARD_MS = 2000;
 const FIT_PAD = 0.2;
 /** How often a moving car's view catches up with it, in seconds. */
 const REFIT_SECONDS = 5;
+/** What a sized-by-shape map is guessed to be across, for the dashboard's layout. */
+const TYPICAL_WIDTH = 500;
 const ZONE_COLOR = "#ff9800";
 
 /** mdi:crosshairs-gps */
@@ -206,7 +208,7 @@ export class TeslaDriveTrackerCard extends LitElement {
   }
 
   getCardSize(): number {
-    return Math.ceil((this._config?.height ?? 400) / 50);
+    return Math.ceil(mapHeight(this._config) / 50);
   }
 
   getGridOptions(): Record<string, unknown> {
@@ -652,7 +654,7 @@ export class TeslaDriveTrackerCard extends LitElement {
       ${outside && config.hud_position === "above" ? hud : nothing}
       <div
         class="map-wrap"
-        style="height:${config.height}px"
+        style=${config.aspect_ratio ? `aspect-ratio:${config.aspect_ratio}` : `height:${config.height}px`}
         @pointerdown=${this._onUserMove}
         @wheel=${this._onUserMove}
       >
@@ -673,4 +675,10 @@ export class TeslaDriveTrackerCard extends LitElement {
 
 if (!customElements.get(CARD_TYPE)) {
   customElements.define(CARD_TYPE, TeslaDriveTrackerCard);
+}
+
+/** The map's height in pixels, or a guess at it when its shape sets it. */
+function mapHeight(config: CardConfig | undefined): number {
+  if (config?.aspect_ratio) return TYPICAL_WIDTH / config.aspect_ratio;
+  return config?.height ?? 400;
 }
