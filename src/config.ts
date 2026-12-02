@@ -49,6 +49,8 @@ export interface CardConfig {
   recenter_after: number;
   speed_zoom: boolean;
   height: number;
+  /** Width over height. When set, the map keeps this shape and `height` is ignored. */
+  aspect_ratio?: number;
   show_zones: boolean;
   show_route: boolean;
   route_color: string;
@@ -150,6 +152,11 @@ const CHECKS: Record<string, (key: string, value: unknown) => unknown> = {
   recenter_after: (key, value) => aNumber(key, value, 0, 600),
   speed_zoom: aBoolean,
   height: (key, value) => aNumber(key, value, 120, 1200),
+  aspect_ratio: (key, value) => {
+    const ratio = parseAspectRatio(value);
+    if (ratio !== null) return ratio;
+    throw new Error(`${key} must be a shape like 16:9, 1.2:1 or 50%`);
+  },
   show_zones: aBoolean,
   show_route: aBoolean,
   route_color: aHex,
@@ -174,6 +181,25 @@ const CHECKS: Record<string, (key: string, value: unknown) => unknown> = {
   google_map_type: (key, value) => oneOf(key, value, GOOGLE_MAP_TYPES),
   show_traffic: aBoolean,
 };
+
+/**
+ * Width over height from the forms Home Assistant's own cards take: "16:9",
+ * "16x9", "4/3", a bare ratio like "1.78", or "50%" for a height half the width.
+ */
+export function parseAspectRatio(value: unknown): number | null {
+  const text = typeof value === "number" ? String(value) : typeof value === "string" ? value.trim() : "";
+  const pair = /^(\d+(?:\.\d+)?)\s*[:x/]\s*(\d+(?:\.\d+)?)$/i.exec(text);
+  const percent = /^(\d+(?:\.\d+)?)\s*%$/.exec(text);
+  const ratio = pair
+    ? Number(pair[1]) / Number(pair[2])
+    : percent
+      ? 100 / Number(percent[1])
+      : /^\d+(?:\.\d+)?$/.test(text)
+        ? Number(text)
+        : NaN;
+  // Wider than 4:1 or taller than 1:4 is a typo, not a map.
+  return Number.isFinite(ratio) && ratio >= 0.25 && ratio <= 4 ? ratio : null;
+}
 
 /** Validate a dashboard's config, filling in what it leaves out. */
 export function parseConfig(raw: unknown): CardConfig {

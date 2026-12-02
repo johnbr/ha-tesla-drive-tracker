@@ -63,7 +63,7 @@ seconds with no fix it says how old the last one is.
 | Group | Options |
 |---|---|
 | Car | `model`, `color` (a Tesla paint name or hex), `roof`, `marker_style` (`car`, `arrow`, `dot`), `marker_size`, `image` and `image_nose` for your own picture |
-| Map | `follow` (`auto`, `car`, `fit`, `off`), `recenter_after`, `speed_zoom`, `height`, `show_zones`, `when_parked` (`map`, `compact`, `hide`), `smooth_motion` |
+| Map | `follow` (`auto`, `car`, `fit`, `off`), `recenter_after`, `speed_zoom`, `height`, `aspect_ratio`, `show_zones`, `when_parked` (`map`, `compact`, `hide`), `smooth_motion` |
 | Google Maps | `map_provider` (`home_assistant`, `google`), `google_api_key`, `google_map_type` (`roadmap`, `satellite`, `hybrid`, `terrain`), `show_traffic` |
 | Lines | `show_route`, `route_color`, `show_trail`, `trail_color`, `trail_minutes` |
 | Info panel | `hud` (`full`, `compact`, `off`), `hud_fields`, `hud_position` (`below`, `above`, or over the map: `top`, `bottom`), `units` |
@@ -85,6 +85,11 @@ show_traffic: true
 
 With `follow: auto`, the map stays close to a car that has nowhere set, and frames the
 car, route and destination when it does. A hidden destination is never framed.
+
+The map is `height` pixels tall, 400 by default. To keep it the same shape at any
+width instead, the way Home Assistant's own cards and Google Map Card size theirs,
+set `aspect_ratio` (`16:9`, `1.2:1`, a bare ratio like `1.78`, or `50%` for a map
+half as tall as it is wide). It replaces `height`.
 
 The model and paint come from the car when it reports them. `ExteriorColor`,
 `RoofColor` and `CarType` can be added from the Tesla Fleet Telemetry signal catalog,
