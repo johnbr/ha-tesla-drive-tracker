@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.0](https://github.com/johnbr/ha-tesla-drive-tracker/compare/v0.3.1...v0.4.0) (2026-12-02)
+
+
+### Features
+
+* size the map by its shape with aspect_ratio ([#36](https://github.com/johnbr/ha-tesla-drive-tracker/issues/36)) ([60e066c](https://github.com/johnbr/ha-tesla-drive-tracker/commit/60e066cf3e3c9aa4d980a6dfbde63616a186b026))
+
+
+### Bug Fixes
+
+* keep zooming in on the destination as the car closes on it ([#35](https://github.com/johnbr/ha-tesla-drive-tracker/issues/35)) ([bdcb6f2](https://github.com/johnbr/ha-tesla-drive-tracker/commit/bdcb6f24a7ddad4e83ef63859324766649318a02))
+
 ## [0.3.1](https://github.com/johnbr/ha-tesla-drive-tracker/compare/v0.3.0...v0.3.1) (2026-11-21)
 
 
