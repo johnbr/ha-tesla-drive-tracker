@@ -12,7 +12,7 @@ import { property, state } from "lit/decorators.js";
 import { CARD_TYPE, EDITOR_TYPE, parseConfig, type CardConfig, type HudField } from "./config";
 import { GoogleSurface, GoogleView, loadGoogleMaps, type GoogleMaps } from "./google-map";
 import { ensureHaMap, whenEngineReady, type HaMapElement } from "./ha-map";
-import { viewAction, zoomForSpeed } from "./follow";
+import { FIT_MAX_ZOOM, viewAction, zoomForSpeed } from "./follow";
 import {
   formatAge,
   formatDistance,
@@ -61,7 +61,7 @@ const RESUBSCRIBE_MS = 3000;
 const ZOOM_GUARD_MS = 2000;
 const FIT_PAD = 0.2;
 /** How often a moving car's view catches up with it, in seconds. */
-const REFIT_SECONDS = 20;
+const REFIT_SECONDS = 5;
 const ZONE_COLOR = "#ff9800";
 
 /** mdi:crosshairs-gps */
@@ -551,9 +551,7 @@ export class TeslaDriveTrackerCard extends LitElement {
       if (key !== this._fitKey || (drive.driving && now - this._fitAt >= REFIT_SECONDS)) {
         this._fitKey = key;
         this._fitAt = now;
-        // Close to the pin the fit would otherwise zoom right in.
-        const closest = drive.driving && config.speed_zoom ? { zoom: zoomForSpeed(drive.speed) } : {};
-        el.fitBounds(points, points.length > 1 ? { pad: FIT_PAD, ...closest } : { zoom: 16, pad: 0 });
+        el.fitBounds(points, points.length > 1 ? { pad: FIT_PAD, zoom: FIT_MAX_ZOOM } : { zoom: 16, pad: 0 });
       }
     }
   }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { viewAction, zoomForSpeed } from "../../src/follow.ts";
+import { FIT_MAX_ZOOM, viewAction, zoomForSpeed } from "../../src/follow.ts";
 
 test("auto follows while driving and fits otherwise", () => {
   assert.equal(viewAction("auto", true, null, 20, 100), "car");
@@ -38,4 +38,8 @@ test("faster means wider", () => {
   assert.ok(zoomForSpeed(80) < zoomForSpeed(40));
   assert.ok(zoomForSpeed(40) < zoomForSpeed(5));
   assert.equal(zoomForSpeed(null), 17);
+});
+
+test("a fit may zoom in closer than following the car does", () => {
+  assert.ok(FIT_MAX_ZOOM > zoomForSpeed(0));
 });
