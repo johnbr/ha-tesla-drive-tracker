@@ -59,7 +59,11 @@ const REFRESH_MS = 3000;
 const RESUBSCRIBE_MS = 3000;
 /** How long after a zoom starts to leave the marker alone, Leaflet only. */
 const ZOOM_GUARD_MS = 2000;
-const FIT_PAD = 0.2;
+/**
+ * The margin a fit adds on each side, as a fraction of the box: about the 50 px
+ * the dashboard's Google maps leave around the car and home on a phone.
+ */
+const FIT_PAD = 0.15;
 /** How often a moving car's view catches up with it, in seconds. */
 const REFIT_SECONDS = 5;
 /** What a sized-by-shape map is guessed to be across, for the dashboard's layout. */

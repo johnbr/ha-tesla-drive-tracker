@@ -37,7 +37,8 @@ export function zoomForSpeed(mph: number | null): number {
  * The closest a fit of the car, route and destination may zoom.
  *
  * Not tied to speed: the box shrinks as the car closes on the pin, and the map
- * should keep zooming in with it the way the dashboard's maps do. This only
- * stops it diving in once the car is all but on the pin.
+ * should keep zooming in with it the way the dashboard's maps do. 20 is the
+ * ceiling those maps use on the way home, so a car pulling into the driveway
+ * fills the view the same on both.
  */
-export const FIT_MAX_ZOOM = 18;
+export const FIT_MAX_ZOOM = 20;
