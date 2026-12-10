@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/johnbr/ha-tesla-drive-tracker/compare/v0.4.0...v0.4.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* zoom in as far as the dashboard's maps when fitting the trip ([#43](https://github.com/johnbr/ha-tesla-drive-tracker/issues/43)) ([6b8f10c](https://github.com/johnbr/ha-tesla-drive-tracker/commit/6b8f10c65306422db14ac043fa98663dd50d9fcc))
+
 ## [0.4.0](https://github.com/johnbr/ha-tesla-drive-tracker/compare/v0.3.1...v0.4.0) (2026-12-02)
 
 
