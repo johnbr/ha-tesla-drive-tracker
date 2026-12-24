@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/johnbr/ha-tesla-drive-tracker/compare/v0.4.1...v0.4.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* keep the pin when the car renames a destination without resending its position ([#53](https://github.com/johnbr/ha-tesla-drive-tracker/issues/53)) ([23a20e3](https://github.com/johnbr/ha-tesla-drive-tracker/commit/23a20e38d90ddb5473ec00cd98856bcdc28a9320))
+
 ## [0.4.1](https://github.com/johnbr/ha-tesla-drive-tracker/compare/v0.4.0...v0.4.1) (2026-12-10)
 
 
