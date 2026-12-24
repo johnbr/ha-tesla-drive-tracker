@@ -154,6 +154,8 @@ class Sample:
     reported_at: float
     latitude: float | None = None
     longitude: float | None = None
+    # When the value became what it is, which reporting it again doesn't move.
+    changed_at: float | None = None
 
 
 def vin_of(unique_id: str) -> str | None:

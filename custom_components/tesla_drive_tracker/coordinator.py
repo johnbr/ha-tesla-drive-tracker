@@ -271,11 +271,18 @@ class DriveCoordinator(DataUpdateCoordinator[DriveView]):
                 state.last_reported_timestamp,
                 number(state.attributes.get(ATTR_LATITUDE)),
                 number(state.attributes.get(ATTR_LONGITUDE)),
+                (
+                    state.last_changed_timestamp
+                    if source.attribute is None
+                    else state.last_updated_timestamp
+                ),
             )
             samples.append((source, sample))
         return samples
 
-    def _fix(self, sample: Sample | None, now: float) -> DestinationFix:
+    def _fix(
+        self, sample: Sample | None, line: Sample | None, now: float
+    ) -> DestinationFix:
         """Pair what the car says, then give a route home the home zone."""
         fix = self._pairing.update(
             sample and sample.value,
@@ -283,6 +290,9 @@ class DriveCoordinator(DataUpdateCoordinator[DriveView]):
             sample and sample.longitude,
             now,
             hidden=self.hidden,
+            named_at=sample and sample.changed_at,
+            line=self._route(line and line.value).points,
+            line_at=line and line.reported_at,
         )
         home = self.hass.states.get("zone.home")
         if fix.name and is_home(fix.name) and home is not None:
@@ -329,7 +339,9 @@ class DriveCoordinator(DataUpdateCoordinator[DriveView]):
         )
         events = self._engine.update(reading)
         fix = self._fix(
-            pick_sample(self._samples(ROLE_DESTINATION), now, started_at), now
+            pick_sample(self._samples(ROLE_DESTINATION), now, started_at),
+            pick_sample(self._samples(ROLE_ROUTE_LINE), now, started_at),
+            now,
         )
 
         # Where a parked car was left is still where it is after a restart, facing
