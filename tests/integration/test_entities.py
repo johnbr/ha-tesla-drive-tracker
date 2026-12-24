@@ -14,6 +14,8 @@ PLACE = {"latitude": 10.0, "longitude": 20.0}
 DESTINATION = "sensor.test_car_destination"
 PIN = "device_tracker.test_car_destination"
 HIDE = "switch.test_car_hide_destination"
+# A RouteLine payload ending at 11.0, 21.0.
+LINE_TO_CAFE = "ChNfYWh4U19pc3pmQF9pYkVfaWJF"
 
 
 async def driving_to(car: Car, name: str = "Cafe", position=PLACE) -> None:
@@ -128,6 +130,29 @@ async def test_a_name_gets_only_its_own_coordinates(
     assert hass.states.get(DESTINATION).state == "Bakery"
     assert hass.states.get(DESTINATION).attributes["status"] == "unpaired"
     assert hass.states.get(PIN).state == STATE_UNAVAILABLE
+    await car.stop()
+
+
+async def test_a_renamed_destination_keeps_its_pin(
+    car: Car, hass: HomeAssistant
+) -> None:
+    """The car renames a stop without sending where it is again."""
+    cafe = {"latitude": 11.0, "longitude": 21.0}
+    await car.start()
+    await car.report("destination", "not_home", PLACE)
+    await car.wait(30)
+    await driving_to(car, "Cafe Street", cafe)
+    await car.wait(30)
+    await car.report("destination", "Cafe", cafe)
+    assert hass.states.get(PIN).state == STATE_UNAVAILABLE
+    await car.wait(8)
+    await car.report("route_line", "20", {"route_line": LINE_TO_CAFE})
+    assert hass.states.get(PIN).attributes["latitude"] == 11.0
+    # Un-hiding needs no new signal from the car either.
+    await car.coordinator.async_set_hidden(True)
+    assert hass.states.get(PIN).state == STATE_UNAVAILABLE
+    await car.coordinator.async_set_hidden(False)
+    assert hass.states.get(PIN).attributes["latitude"] == 11.0
     await car.stop()
 
 

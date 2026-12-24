@@ -12,6 +12,12 @@ update isn't guaranteed. A name that turns up without new coordinates gets the
 coordinates last paired with that same name, and if there are none it gets no
 position at all: no pin beats a wrong pin.
 
+The car also renames a stop, from its address to the business there, without
+sending the coordinates again. Its route line settles that: a line that came
+after the name and ends at the current coordinates says they are that name's.
+That is checked on every reading and never joins the remembered pairs, so a late
+line of the previous route is corrected by the next one.
+
 This module imports nothing from Home Assistant, so a recorded drive can be
 replayed through it directly.
 """
@@ -19,6 +25,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 from typing import Any
+
+from .route_line import ends_at
 
 FRESH_SECONDS = 5
 MAX_AGE_SECONDS = 12 * 3600
@@ -67,6 +75,8 @@ class DestinationPairing:
     raw_longitude: float = 0
     raw_timestamp: float = 0
     raw_name: str = ""
+    # The name the route line last vouched for, at the current coordinates.
+    vouched: str = ""
     pairs: list[Pair] = field(default_factory=list)
 
     def update(
@@ -77,8 +87,14 @@ class DestinationPairing:
         now: float,
         *,
         hidden: bool = False,
+        named_at: float | None = None,
+        line: tuple[tuple[float, float], ...] = (),
+        line_at: float | None = None,
     ) -> DestinationFix:
         """Take one tracker reading and return the fix for it.
+
+        ``named_at`` is when the tracker took this name, and ``line_at`` when the
+        route ``line`` arrived.
 
         While ``hidden`` everything is forgotten, and the first reading after
         un-hiding is untrusted because it may be stale.
@@ -108,6 +124,7 @@ class DestinationPairing:
             self.raw_longitude = longitude
             self.raw_timestamp = now
             self.raw_name = name
+            self.vouched = ""
 
         add = ""
         drop = ""
@@ -150,8 +167,35 @@ class DestinationPairing:
                 return DestinationFix(
                     STATUS_PAIRED, name, pair.latitude, pair.longitude
                 )
+        if has_position and self._vouch(
+            name, (latitude, longitude), named_at, line, line_at
+        ):
+            self.status = STATUS_PAIRED
+            return DestinationFix(STATUS_PAIRED, name, latitude, longitude)
         self.status = STATUS_UNPAIRED
         return DestinationFix(STATUS_UNPAIRED, name)
+
+    def _vouch(
+        self,
+        name: str,
+        position: tuple[float, float],
+        named_at: float | None,
+        line: tuple[tuple[float, float], ...],
+        line_at: float | None,
+    ) -> bool:
+        """Whether the car's route line says ``position`` belongs to ``name``."""
+        known = self.vouched == name
+        if not line:
+            return known
+        newer = named_at is not None and line_at is not None and line_at > named_at
+        if not (known or newer):
+            return False
+        if ends_at(line, position):
+            self.vouched = name
+            return True
+        if known:
+            self.vouched = ""
+        return False
 
     def _forget(self) -> None:
         self.status = STATUS_HIDDEN
@@ -159,6 +203,7 @@ class DestinationPairing:
         self.raw_longitude = 0
         self.raw_timestamp = 0
         self.raw_name = ""
+        self.vouched = ""
         self.pairs = []
 
     def as_dict(self) -> dict[str, Any]:
@@ -174,5 +219,6 @@ class DestinationPairing:
             raw_longitude=data.get("raw_longitude", 0),
             raw_timestamp=data.get("raw_timestamp", 0),
             raw_name=data.get("raw_name", ""),
+            vouched=data.get("vouched", ""),
             pairs=[Pair(**pair) for pair in data.get("pairs", [])],
         )

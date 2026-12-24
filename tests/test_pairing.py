@@ -79,6 +79,67 @@ def test_scenario(title: str) -> None:
         assert (fix.status, got) == (status, pin), f"{title} at {hms}"
 
 
+LINE_TO_CAFE = ((10.0, 20.0), CAFE)
+LINE_TO_BAKERY = ((10.0, 20.0), BAKERY)
+
+
+def renamed() -> DestinationPairing:
+    """Cafe Street, just renamed to Cafe with no new coordinates."""
+    pairing = DestinationPairing()
+    pairing.update("home", *HOME, at("10:00:00"))
+    pairing.update("Cafe Street", *CAFE, at("10:00:01"))
+    return pairing
+
+
+def read(pairing, name, hms, line=(), line_hms=None, named="10:07:00", hidden=False):
+    fix = pairing.update(
+        name,
+        *CAFE,
+        at(hms),
+        hidden=hidden,
+        named_at=at(named),
+        line=line,
+        line_at=at(line_hms) if line_hms else None,
+    )
+    return fix.status, fix.latitude
+
+
+def test_a_route_line_vouches_for_a_renamed_stop() -> None:
+    pairing = renamed()
+    # the line from before the name says nothing about it
+    old = read(pairing, "Cafe", "10:07:00", LINE_TO_CAFE, "10:00:10")
+    assert old == ("unpaired", None)
+    paired = ("paired", CAFE[0])
+    assert read(pairing, "Cafe", "10:07:08", LINE_TO_CAFE, "10:07:08") == paired
+    # the name blinks off and back, which makes it newer than the line
+    assert read(pairing, "not_home", "10:08:00", LINE_TO_CAFE, "10:07:08")[0] == "none"
+    blinked = read(
+        pairing, "Cafe", "10:08:01", LINE_TO_CAFE, "10:07:08", named="10:08:01"
+    )
+    assert blinked == paired
+    # a restart, before the car has sent its line again
+    restored = DestinationPairing.from_dict(pairing.as_dict())
+    assert read(restored, "Cafe", "10:09:00") == paired
+
+
+def test_a_late_line_of_the_last_route_is_corrected() -> None:
+    pairing = renamed()
+    late = read(pairing, "Bakery", "10:07:03", LINE_TO_CAFE, "10:07:03")
+    assert late == ("paired", CAFE[0])
+    unpaired = ("unpaired", None)
+    assert read(pairing, "Bakery", "10:07:09", LINE_TO_BAKERY, "10:07:09") == unpaired
+    assert read(pairing, "Bakery", "10:07:20") == unpaired
+
+
+def test_a_route_line_brings_the_pin_back_after_hiding() -> None:
+    pairing = renamed()
+    seen = {"line": LINE_TO_CAFE, "line_hms": "10:07:08"}
+    hidden = read(pairing, "Cafe", "10:08:00", hidden=True, **seen)
+    assert hidden == ("hidden", None)
+    assert pairing.vouched == ""
+    assert read(pairing, "Cafe", "10:09:00", **seen) == ("paired", CAFE[0])
+
+
 def test_memory_survives_a_restart() -> None:
     pairing = DestinationPairing()
     pairing.update("home", *HOME, at("10:00:00"))
